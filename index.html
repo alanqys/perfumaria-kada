@@ -303,10 +303,26 @@ document.querySelectorAll('#cookies button').forEach((b) => b.onclick = () => {
       return p;
     }
     // Frasco original, facetado (8 lados)
-    const liq = mat({ color: 0xc97a12, metalness: 0.4, roughness: 0.2, emissive: 0x3a1c00 });
-    const amarelo = [new THREE.Color(0xc97a12), new THREE.Color(0x3a1c00)];
-    const rosa = [new THREE.Color(0xe0457b), new THREE.Color(0x4a0a22)];
-    peca(new THREE.CylinderGeometry(0.93, 0.93, 1.55, 8), liq, -0.35); // líquido
+    const cores = [
+      mat({ color: 0xf0a000, metalness: 0.15, roughness: 0.3, emissive: 0x4a2a00 }), // dourado
+      mat({ color: 0xff2f7d, metalness: 0.15, roughness: 0.3, emissive: 0x6a0a30 })  // rosa
+    ];
+    // duas camadas: a de baixo (cor nova) sobe e a de cima (cor antiga) encolhe
+    const cil = new THREE.CylinderGeometry(0.93, 0.93, 1.55, 8);
+    const baixo = peca(cil, cores[0], -0.35), cima = peca(cil, cores[1], -0.35);
+    function encher(seg) {
+      const volta = Math.floor(seg / 4), resto = seg % 4; // 3 s parado + 1 s subindo
+      let p = Math.max(0, resto - 3);
+      if (reduz) p = 0;
+      baixo.material = cores[(volta + 1) % 2];
+      cima.material = cores[volta % 2];
+      baixo.visible = p > 0;
+      baixo.scale.y = Math.max(p, 0.001);
+      cima.scale.y = Math.max(1 - p, 0.001);
+      baixo.position.y = -1.125 + 1.55 * p / 2;
+      cima.position.y = 0.425 - 1.55 * (1 - p) / 2;
+    }
+    encher(0);
     const vidro = mat({ color: 0xffffff, metalness: 0.6, roughness: 0.05, transparent: true, opacity: 0.28, depthWrite: false });
     peca(new THREE.CylinderGeometry(1.05, 1.05, 2.1, 8), vidro, -0.15);
     peca(new THREE.CylinderGeometry(1.09, 1.09, 0.14, 8), ouro, -1.27);
@@ -359,10 +375,7 @@ document.querySelectorAll('#cookies button').forEach((b) => b.onclick = () => {
       g.rotation.x = my * 0.2;
       g.position.y = Math.sin(s * 1.3) * 0.1;
       nevoa.rotation.y = -s * 0.15;
-      // ciclo de 8 s: segura o amarelo, passa pro rosa, segura e volta
-      const k = THREE.MathUtils.smoothstep(Math.sin(s * Math.PI / 4), -0.5, 0.5);
-      liq.color.copy(amarelo[0]).lerp(rosa[0], k);
-      liq.emissive.copy(amarelo[1]).lerp(rosa[1], k);
+      encher((t || 0) / 1000);
       renderer.render(scene, cam);
     })();
   }
