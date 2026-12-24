@@ -59,10 +59,26 @@ dialog ul{padding-left:20px}
 #cookies .btn{color:var(--coral);border-color:var(--coral);padding:8px 20px;margin:8px 8px 0 0}
 #cookies .btn:hover{color:#101010}
 :focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.so-cel{display:none}
+@media(max-width:700px){
+html{scroll-padding-top:110px}
+nav{flex-direction:column;gap:10px;padding:12px 5% 0;padding-top:calc(12px + env(safe-area-inset-top,0px))}
+.brand{font-size:1.7rem;line-height:1;text-align:center;letter-spacing:.14em}
+.so-pc{display:none}
+.so-cel{display:block;margin-top:5px;font:600 .6rem Inter,sans-serif;letter-spacing:.38em;text-transform:uppercase;color:var(--muted)}
+nav div{width:100%;justify-content:space-between;gap:0;border-top:1px solid var(--line)}
+nav div a{flex:1;text-align:center;padding:9px 0}
+.hero{min-height:100svh;justify-content:flex-start;padding:112px 6% 90px}
+.hero #k3d-stage{height:30svh;min-height:180px;flex:none}
+.hero-inner{gap:14px}
+.hero h1{font-size:clamp(2.4rem,12vw,3.4rem)}
+.hero p{font-size:.9rem}
+.flut{width:44px;height:44px;font-size:1.1rem;bottom:14px}
+}
 </style>
 </head>
 <body>
-<nav><a href="#" class="brand">KADA SALES - EXCLUSIVA.</a><div><a href="#catalogo">Catálogo</a><a href="#sugerir">Sugerir</a><a href="#sobre">Sobre</a><a href="#contato">Contato</a></div></nav>
+<nav><a href="#" class="brand">KADA SALES<span class="so-pc"> - EXCLUSIVA.</span><span class="so-cel">Perfumaria Exclusiva</span></a><div><a href="#catalogo">Catálogo</a><a href="#sugerir">Sugerir</a><a href="#sobre">Sobre</a><a href="#contato">Contato</a></div></nav>
 
 <header class="hero" id="hero"><div class="hero-inner">
 <h1>Essências que<br>ficam na pele</h1>
