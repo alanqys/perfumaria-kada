@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -69,7 +69,8 @@ nav{flex-direction:column;gap:10px;padding:12px 5% 0;padding-top:calc(12px + env
 nav div{width:100%;justify-content:space-between;gap:0;border-top:1px solid var(--line)}
 nav div a{flex:1;text-align:center;padding:9px 0}
 .hero{min-height:100svh;justify-content:flex-start;padding:112px 6% 90px}
-.hero #k3d-stage{height:30svh;min-height:180px;flex:none}
+.hero #k3d-stage{height:30svh;min-height:180px;flex:none;margin-bottom:22px}
+.selo-natal{margin-bottom:4px}
 .hero-inner{gap:14px}
 .hero h1{font-size:clamp(2.4rem,12vw,3.4rem)}
 .hero p{font-size:.9rem}
@@ -85,8 +86,16 @@ body.natal .hero{background:radial-gradient(ellipse at 50% 30%,#b3122e40,transpa
 .neve{position:fixed;top:-20px;z-index:80;color:#8fc0f0;opacity:.7;pointer-events:none;animation:cai linear infinite}
 @keyframes cai{to{transform:translate3d(30px,108vh,0) rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.neve{display:none}.luzes i{animation:none}}
+body.ano-novo .hero{background:radial-gradient(ellipse at 50% 30%,#e8b92345,transparent 55%),radial-gradient(ellipse at 50% 100%,#1b2a6b40,transparent 60%)}
+body.ano-novo .selo-natal{background:#101010;color:#f5d67b}
+body.ano-novo .luzes i{background:#e8b923}
+body.ano-novo .luzes i:nth-child(even){background:#cfd6e4}
+.fogo{position:fixed;z-index:80;pointer-events:none}
+.fogo i{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--cor);opacity:0;animation:estoura 4.5s var(--espera) ease-out infinite}
+@keyframes estoura{0%{transform:none;opacity:1}30%{opacity:.9}45%,100%{transform:translate(var(--x),var(--y));opacity:0}}
+@media(prefers-reduced-motion:reduce){.fogo{display:none}}
 </style>
-<style>@media(max-width:700px){.hero #k3d-stage{margin-bottom:22px}}</style></head>
+</head>
 <body>
 <nav><a href="#" class="brand">KADA SALES<span class="so-pc"> - EXCLUSIVA.</span><span class="so-cel">Perfumaria Exclusiva</span></a><div><a href="#catalogo">Catálogo</a><a href="#sugerir">Sugerir</a><a href="#sobre">Sobre</a><a href="#contato">Contato</a></div></nav>
 
@@ -173,20 +182,37 @@ body.natal .hero{background:radial-gradient(ellipse at 50% 30%,#b3122e40,transpa
 
 <script>
 const WHATSAPP = '558799988907';
-// Tema de Natal: liga sozinho de 1/12 até 6/1
-const hoje = new Date();
-const NATAL = hoje.getMonth() === 11 || (hoje.getMonth() === 0 && hoje.getDate() <= 6);
-if (NATAL) {
-  document.body.classList.add('natal');
-  document.querySelector('.hero-inner').insertAdjacentHTML('afterbegin', '<div class="selo-natal">🎄 Feliz Natal! Perfume é presente que fica</div>');
+// Decoração: Natal de 1/12 a 25/12, Ano Novo de 26/12 a 6/1; depois o site volta ao normal
+const hoje = new Date(), mes = hoje.getMonth(), dia = hoje.getDate();
+const NATAL = mes === 11 && dia <= 25;
+const ANO_NOVO = (mes === 11 && dia > 25) || (mes === 0 && dia <= 6);
+if (NATAL || ANO_NOVO) {
+  document.body.classList.add(NATAL ? 'natal' : 'ano-novo');
+  const selo = NATAL ? '🎄 Feliz Natal! Perfume é presente que fica' : '🥂 Feliz ' + (hoje.getFullYear() + (mes === 11 ? 1 : 0)) + '! Comece o ano perfumado';
+  document.querySelector('.hero-inner').insertAdjacentHTML('afterbegin', '<div class="selo-natal">' + selo + '</div>');
   document.querySelector('nav').insertAdjacentHTML('beforeend', '<span class="luzes" aria-hidden="true">' + '<i></i>'.repeat(14) + '</span>');
-  for (let i = 0; i < (innerWidth < 700 ? 10 : 22); i++) {
-    const f = document.createElement('span');
-    f.className = 'neve';
-    f.setAttribute('aria-hidden', 'true');
-    f.textContent = '❄';
-    f.style.cssText = `left:${Math.random() * 98}vw;font-size:${8 + Math.random() * 10}px;animation-duration:${9 + Math.random() * 9}s;animation-delay:-${Math.random() * 18}s`;
-    document.body.appendChild(f);
+  const enfeite = (classe, texto, estilo) => {
+    const e = document.createElement('span');
+    e.className = classe;
+    e.setAttribute('aria-hidden', 'true');
+    e.innerHTML = texto;
+    e.style.cssText = estilo;
+    document.body.appendChild(e);
+  };
+  if (NATAL) {
+    for (let i = 0; i < (innerWidth < 700 ? 10 : 22); i++)
+      enfeite('neve', '❄', `left:${Math.random() * 98}vw;font-size:${8 + Math.random() * 10}px;animation-duration:${9 + Math.random() * 9}s;animation-delay:-${Math.random() * 18}s`);
+  } else {
+    // fogos: poucas explosões, só com CSS
+    const lugares = innerWidth < 700 ? [[14, 22], [84, 30], [80, 17]] : [[8, 24], [44, 18], [92, 32], [26, 16], [70, 22]];
+    lugares.forEach(([x, y], i) => {
+      let raios = '';
+      for (let k = 0; k < 12; k++) {
+        const a = k * Math.PI / 6;
+        raios += `<i style="--x:${Math.round(Math.cos(a) * 55)}px;--y:${Math.round(Math.sin(a) * 55)}px"></i>`;
+      }
+      enfeite('fogo', raios, `left:${x}vw;top:${y}vh;--cor:${['#e0a800', '#ff2f7d', '#3b9cff'][i % 3]};--espera:${i * 0.9}s`);
+    });
   }
 }
 const $ = (s) => document.querySelector(s);
@@ -477,4 +503,3 @@ document.querySelectorAll('#cookies button').forEach((b) => b.onclick = () => {
 </script>
 </body>
 </html>
-
