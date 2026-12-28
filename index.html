@@ -8,8 +8,8 @@
 <link rel="icon" type="image/png" href="imagens-perfumes/kada.png">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fff;--ink:#101010;--card:#f9f9f9;--muted:#666;--line:#10101019;--coral:#C8FF00;--acc:#101010}
-body.dark-mode{--bg:#101010;--ink:#fff;--card:#1a1a1a;--muted:#bbb;--line:#c8ff0026;--acc:#C8FF00}
+:root{--bg:#FBF8F2;--ink:#101010;--card:#fff;--muted:#666;--line:#10101019;--coral:#D9B25F;--acc:#7A5C12}
+body.dark-mode{--bg:#101010;--ink:#fff;--card:#1a1a1a;--muted:#bbb;--line:#d9b25f33;--acc:#D9B25F}
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:100px}
 body{font:1rem/1.6 Inter,sans-serif;background:var(--bg);color:var(--ink);overflow-x:hidden}
@@ -20,7 +20,7 @@ nav{position:fixed;inset:0 0 auto;z-index:100;display:flex;flex-wrap:wrap;gap:8p
 .brand{font:600 1.3rem 'Cormorant Garamond',serif;text-decoration:none;letter-spacing:.06em}
 nav div{display:flex;gap:24px;font-size:.85rem}
 nav div a{text-decoration:none}
-.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:120px 5% 60px;background:radial-gradient(ellipse at 50% 80%,#c8ff001f,transparent 60%)}
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:120px 5% 60px;background:radial-gradient(ellipse at 50% 80%,#d9b25f24,transparent 60%)}
 .hero-inner{display:flex;flex-direction:column;align-items:center;gap:24px}
 .hero h1{font-size:clamp(3rem,9vw,7rem)}
 .hero p{max-width:520px;color:var(--muted)}
@@ -59,6 +59,9 @@ dialog ul{padding-left:20px}
 #cookies .btn{color:var(--coral);border-color:var(--coral);padding:8px 20px;margin:8px 8px 0 0}
 #cookies .btn:hover{color:#101010}
 :focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.filtros{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.filtros .btn{padding:10px 18px;border-radius:30px}
+.filtros .btn[aria-pressed="true"]{background:var(--coral);border-color:var(--coral);color:#101010}
 .so-cel{display:none}
 @media(max-width:700px){
 html{scroll-padding-top:110px}
@@ -108,6 +111,9 @@ body.ano-novo .luzes i:nth-child(even){background:#cfd6e4}
 <section id="catalogo">
 <h2>O catálogo</h2>
 <input id="searchInput" class="campo" placeholder="Busque o seu perfume..." aria-label="Buscar perfume">
+<div class="filtros" role="group" aria-label="Filtrar por gênero">
+<button class="btn" data-f="" aria-pressed="true">Todos</button><button class="btn" data-f="Feminino" aria-pressed="false">Feminino</button><button class="btn" data-f="Masculino" aria-pressed="false">Masculino</button><button class="btn" data-f="Unissex" aria-pressed="false">Unissex</button>
+</div>
 <div class="catalog" id="grid"></div>
 <p id="notFound">Não temos essa fragrância no catálogo no momento.</p>
 </section>
@@ -238,24 +244,39 @@ const perfumes = [
 ['Ameerati','Al Wataniah','229,99','Disponível','ameerati-al-wataniah.jph.webp','Oriental floral — rosas, oud, âmbar e almíscar. Feminino, elegante e com fixação marcante.']
 ];
 
+// Gênero de cada perfume: Feminino, Masculino ou Unissex (para mudar, troque aqui)
+const generos = {
+  'Fakhar Gold': 'Unissex', 'Yara Candy': 'Feminino', 'Sabah Al Ward': 'Feminino', 'Sabah Sugar': 'Feminino',
+  'Attar Al Wesal': 'Unissex', 'Qaed Al Fursan': 'Unissex', 'Qaed Al Fursan Unlimited': 'Unissex',
+  'Asad': 'Masculino', 'Club de Nuit Intense Man': 'Masculino', 'Club de Nuit Woman': 'Feminino',
+  'Durrat Al Aroos': 'Feminino', 'Sabah Al Ward Valentine': 'Feminino', 'Asad Bourbon': 'Masculino', 'Ameerati': 'Feminino'
+};
 $('#total').textContent = perfumes.length;
 $('#grid').innerHTML = perfumes.map(([n, m, p, selo, img, notas]) => `
-<article class="card" data-name="${n} ${m}">
+<article class="card" data-name="${n} ${m}" data-genero="${generos[n] || 'Unissex'}">
 <span class="selo">${selo}</span>
 <img src="imagens-perfumes/${img}" alt="Frasco do perfume ${m} ${n}" loading="lazy">
-<div class="corpo"><small>${m}</small><h3>${n}</h3><p>${notas}</p><div class="preco serif">R$ ${p}</div>
+<div class="corpo"><small>${m} · ${generos[n] || 'Unissex'}</small><h3>${n}</h3><p>${notas}</p><div class="preco serif">R$ ${p}</div>
 <a class="btn" target="_blank" href="${zap(`Oi! Vim pelo site da Perfumaria Kada e quero comprar o ${n} (R$ ${p}). Ainda está disponível?`)}">Comprar pelo WhatsApp</a></div>
 </article>`).join('');
 
 const semAcento = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-$('#searchInput').addEventListener('input', (e) => {
+let filtro = '';
+function filtrar() {
+  const busca = semAcento($('#searchInput').value);
   let achou = 0;
   document.querySelectorAll('.card').forEach((c) => {
-    const ok = semAcento(c.dataset.name).includes(semAcento(e.target.value));
+    const ok = semAcento(c.dataset.name).includes(busca) && (!filtro || c.dataset.genero === filtro);
     c.style.display = ok ? '' : 'none';
     if (ok) achou++;
   });
   $('#notFound').style.display = achou ? 'none' : 'block';
+}
+$('#searchInput').addEventListener('input', filtrar);
+document.querySelectorAll('[data-f]').forEach((b) => b.onclick = () => {
+  filtro = b.dataset.f;
+  document.querySelectorAll('[data-f]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  filtrar();
 });
 
 $('#btnSugerir').onclick = () => {
@@ -312,7 +333,7 @@ document.querySelectorAll('#cookies button').forEach((b) => b.onclick = () => {
   .k3d-spin{position:relative;width:var(--w);height:calc(var(--w)*1.25);transform-style:preserve-3d}
   .k3d-item{position:absolute;inset:0;border:1px solid var(--line);background:#000;padding:0;cursor:pointer;-webkit-box-reflect:below 6px linear-gradient(transparent 70%,rgba(0,0,0,.25))}
   .k3d-item img{width:100%;height:100%;object-fit:cover;pointer-events:none}
-  .catalog .card.k3d-alvo{outline:3px solid var(--coral);box-shadow:0 0 40px rgba(200,255,0,.45)}
+  .catalog .card.k3d-alvo{outline:3px solid var(--coral);box-shadow:0 0 40px rgba(217,178,95,.5)}
   .catalog .card{transition:transform .2s ease-out,box-shadow .4s}`;
   document.head.appendChild(css);
 
@@ -443,7 +464,7 @@ document.querySelectorAll('#cookies button').forEach((b) => b.onclick = () => {
       });
     }
     scene.add(new THREE.AmbientLight(0xffffff, 0.55));
-    [[0xffffff, 1.1, 3, 4, 5], [0xc8ff00, 1.4, -5, 1, -2], [0xffc36b, 1.0, 5, -2, -1]].forEach(([c, i, x, y, z]) => {
+    [[0xffffff, 1.1, 3, 4, 5], [0xffd68a, 1.4, -5, 1, -2], [0xffc36b, 1.0, 5, -2, -1]].forEach(([c, i, x, y, z]) => {
       const l = new THREE.DirectionalLight(c, i);
       l.position.set(x, y, z);
       scene.add(l);
@@ -457,7 +478,7 @@ document.querySelectorAll('#cookies button').forEach((b) => b.onclick = () => {
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    const nevoa = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0x9bbf00, size: 0.035, transparent: true, opacity: 0.8 }));
+    const nevoa = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xd9b25f, size: 0.035, transparent: true, opacity: 0.8 }));
     scene.add(nevoa);
 
     function tamanho() {
